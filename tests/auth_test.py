@@ -13,5 +13,5 @@ def test_login_redirects(client):
 
 
 def test_me_unauthenticated(client):
-    response = client.get("/auth/me")
+    response = client.get("/auth/me", follow_redirects=False)
     assert response.status_code in [401, 302, 307]

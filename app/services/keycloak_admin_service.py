@@ -10,13 +10,22 @@ class KeycloakAdminService:
     """Keycloak Admin Service"""
     
     def __init__(self):
-        self.admin = KeycloakAdmin(
-            server_url=settings.KEYCLOAK_SERVER_URL,
-            username=settings.KEYCLOAK_ADMIN_USERNAME,
-            password=settings.KEYCLOAK_ADMIN_PASSWORD,
-            realm_name=settings.KEYCLOAK_REALM,
-            verify=settings.KEYCLOAK_VERIFY_SSL,
-        )
+        # Lazy: constructing KeycloakAdmin contacts the server, so defer it
+        # until first use. This keeps app import (and CI/tests) working
+        # without a live Keycloak instance.
+        self._admin = None
+
+    @property
+    def admin(self):
+        if self._admin is None:
+            self._admin = KeycloakAdmin(
+                server_url=settings.KEYCLOAK_SERVER_URL,
+                username=settings.KEYCLOAK_ADMIN_USERNAME,
+                password=settings.KEYCLOAK_ADMIN_PASSWORD,
+                realm_name=settings.KEYCLOAK_REALM,
+                verify=settings.KEYCLOAK_VERIFY_SSL,
+            )
+        return self._admin
     
     async def get_users(self, search: str = "") -> List[Dict]:
         """Get all users"""

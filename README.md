@@ -162,8 +162,8 @@ FastCloak/
 │   └── test_roles.py
 ├── .env.example
 ├── docker-compose.yml
-├── dockerfile
-├── requirments.txt
+├── Dockerfile
+├── requirements.txt
 ├── run.sh
 └── README.md
 ```
@@ -351,7 +351,7 @@ Create a virtual environment and install dependencies:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirments.txt
+pip install -r requirements.txt
 ```
 
 Configure your environment:
@@ -461,25 +461,21 @@ Use environment secrets, a secret manager, or your deployment platform's protect
 
 This section is intentionally explicit because documentation should not hide operational issues.
 
-### 1. Dependency filename mismatch
+### 1. Application entry point consistency
 
-The repository currently stores the dependency file as `requirments.txt`, while `dockerfile` and `run.sh` refer to `requirements.txt`. A clean deployment should standardize this filename before relying on those automation paths.
+The repository's `Dockerfile` and startup script expect `app.main:app`. The current checked-in `app/main.py` content shown in the repository is database setup code and does not expose the FastAPI `app` object. The entry point should be reconciled before claiming the container is production-ready.
 
-### 2. Application entry point consistency
-
-The repository's `dockerfile` and startup script expect `app.main:app`. The current checked-in `app/main.py` content shown in the repository is database setup code and does not expose the FastAPI `app` object. The entry point should be reconciled before claiming the container is production-ready.
-
-### 3. Development secrets are present in the realm export
+### 2. Development secrets are present in the realm export
 
 The example Keycloak realm includes a client secret and sample user passwords. These are suitable only for local development. They should not survive into a production deployment.
 
-### 4. Readiness is currently shallow
+### 3. Readiness is currently shallow
 
 `/ready` does not yet validate Redis or database connectivity. A production readiness probe should validate the dependencies that are required for successful authenticated requests.
 
 ## Roadmap
 
-- [ ] Standardize packaging and dependency file naming
+- [x] Standardize packaging and dependency file naming
 - [ ] Finalize a single authoritative FastAPI entry point
 - [ ] Add robust Redis/database readiness checks
 - [ ] Add middleware-level security hardening and request limits
